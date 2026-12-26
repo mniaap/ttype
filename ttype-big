@@ -1,0 +1,20 @@
+#!/usr/bin/env sh
+# Launches ttype in a dedicated terminal window at a larger Monkeytype-like font size.
+# Override font size with: TTYPE_FONT_SIZE=26 ttype-big
+
+SIZE="${TTYPE_FONT_SIZE:-28}"
+BIN="${TTYPE_BIN:-$(command -v ttype || echo ./ttype)}"
+
+if command -v kitty >/dev/null 2>&1; then
+    exec kitty -o "font_size=${SIZE}" -o "window_padding_width=24" "$BIN" "$@"
+elif command -v ghostty >/dev/null 2>&1; then
+    exec ghostty --font-size="$SIZE" -e "$BIN" "$@"
+elif command -v foot >/dev/null 2>&1; then
+    exec foot -o "main.font=monospace:size=${SIZE}" "$BIN" "$@"
+elif command -v alacritty >/dev/null 2>&1; then
+    exec alacritty -o "font.size=${SIZE}" -e "$BIN" "$@"
+elif command -v wezterm >/dev/null 2>&1; then
+    exec wezterm start --always-new-process -- "$BIN" "$@"
+else
+    exec "$BIN" "$@"
+fi
